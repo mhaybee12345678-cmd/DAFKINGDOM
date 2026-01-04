@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dafkingdom | Executive Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #1976d2; --dark: #0d47a1; --gold: #ffc107; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg); margin: 0; padding-bottom: 90px; color: var(--text); overflow-x: hidden; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* AUTH SCREEN */
+        #access-screen { flex: 1; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .auth-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); width: 100%; max-width: 380px; text-align: center; color: #333; }
+        .auth-card h2 { color: var(--primary); margin-bottom: 10px; font-weight: 800; }
+        .auth-card input { width: 100%; padding: 14px; margin: 8px 0; border: 1.5px solid #eee; border-radius: 10px; font-size: 14px; outline: none; }
+        .auth-card .btn-auth { width: 100%; padding: 15px; border: none; border-radius: 10px; background: var(--primary); color: white; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .auth-card .link { margin-top: 15px; font-size: 13px; color: #666; }
+        .auth-card .link span { color: var(--primary); cursor: pointer; font-weight: 600; }
+
+        /* DASHBOARD */
+        #dashboard-screen { display: none; width: 100%; }
+        .app-header { background: var(--card); padding: 15px 20px; border-bottom: 1px solid #334155; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 1000; }
+        .avatar { width: 45px; height: 45px; background: linear-gradient(45deg, var(--gold), #ff8f00); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #000; font-weight: 900; }
+        .btn-sp { background: linear-gradient(45deg, var(--gold), #ff8f00); color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-size: 10px; font-weight: 900; cursor: pointer; text-transform: uppercase; }
+        
+        /* MODAL */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.9); z-index: 2000; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--card); width: 90%; max-width: 400px; padding: 25px; border-radius: 20px; border: 1px solid var(--gold); text-align: center; position: relative; }
+        
+        .card { background: var(--card); border-radius: 20px; padding: 20px; margin: 15px; border: 1px solid #334155; }
+        .social-btn { text-decoration: none; color: white; padding: 10px; border-radius: 10px; font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 8px; justify-content: center; }
+
+        .view-section { display: none; animation: fadeIn 0.4s ease; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CHAT */
+        #chat-messages { height: 60vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 15px; scroll-behavior: smooth; }
+        .msg { padding: 12px; border-radius: 15px; max-width: 85%; font-size: 13px; line-height: 1.4; position: relative; }
+        .msg-me { align-self: flex-end; background: var(--primary); border-bottom-right-radius: 2px; }
+        .msg-them { align-self: flex-start; background: #334155; border-bottom-left-radius: 2px; }
+        .msg-admin { align-self: center; background: #000; border: 1px solid var(--gold); color: var(--gold); width: 95%; text-align: center; font-weight: 800; border-radius: 10px; }
+        .msg small { display: block; opacity: 0.7; font-size: 10px; margin-bottom: 4px; font-weight: bold; text-transform: uppercase; }
+
+        /* NAV */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #1e293b; display: flex; justify-content: space-around; padding: 12px 5px 25px; border-top: 1px solid #334155; }
+        .nav-item { text-align: center; color: #64748b; cursor: pointer; flex: 1; transition: 0.3s; font-size: 12px; }
+        .nav-item i { font-size: 18px; margin-bottom: 4px; }
+        .nav-item.active { color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div id="access-screen">
+        <div class="auth-card">
+            <h2>𝕯𝕬𝕱 𝕶𝖎𝖓𝖌𝖉𝖔𝖒</h2>
+            <p id="titleText" style="color:#555; margin-bottom: 20px;">Create your account</p>
+            <input type="email" id="email" placeholder="Enter Email">
+            <input type="password" id="password" placeholder="Enter Password">
+            <button class="btn-auth" id="actionBtn">Get Started</button>
+            <div id="authError" style="color:red; font-size:12px; margin-top:10px; min-height: 15px;"></div>
+            <p class="link" id="toggleLink">Already a member? <span id="toggleSpan">Login here</span></p>
+        </div>
+    </div>
+
+    <div id="dashboard-screen">
+        <header class="app-header">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="avatar" id="userInitial">D</div>
+                <div>
+                    <div style="font-size: 14px; font-weight: 900; text-transform: uppercase;" id="welcomeName">PLAYER</div>
+                    <div style="font-size: 10px; color: #34d399;"><i class="fa-solid fa-circle"></i> ONLINE</div>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <button class="btn-sp" id="openSp">DAFKINGDOM SP</button>
+                <div id="liveTime" style="font-size: 14px; font-weight: 900; color: var(--gold); margin-top: 4px;">00:00:00</div>
+            </div>
+        </header>
+
+        <div id="spModal" class="modal-overlay">
+            <div class="modal-content">
+                <i class="fa-solid fa-crown" style="font-size:40px; color:var(--gold); margin-bottom:15px;"></i>
+                <h2 style="margin: 0;">SP EXECUTIVE</h2>
+                <div id="adminControls" style="display:none; margin-top:15px; border-top:1px solid #334155; padding-top:15px;">
+                    <input type="number" id="newBalance" placeholder="Update Balance (₦)" style="width:100%; padding:12px; border-radius:8px; background:#0f172a; color:white; border:1px solid #334155; margin-bottom:10px;">
+                    <button id="updateWallet" style="width:100%; padding:12px; background:var(--primary); color:white; border:none; border-radius:10px; font-weight:bold;">UPDATE WALLET</button>
+                </div>
+                <button id="closeSp" style="margin-top:20px; width:100%; padding:12px; background:var(--gold); border:none; border-radius:10px; font-weight:900;">CLOSE</button>
+            </div>
+        </div>
+
+        <section id="view-home" class="view-section active">
+            <div class="card" style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--gold);">
+                <small style="opacity: 0.7; font-weight: 800;">KINGDOM WALLET</small>
+                <h2 id="walletDisplay" style="margin: 8px 0; font-size: 32px;">₦0</h2>
+                <p style="font-size: 11px; color: var(--gold); font-weight: bold;">STATUS: EXECUTIVE ACTIVE</p>
+            </div>
+
+            <div class="card">
+                <h4 style="margin:0 0 15px 0;">KINGDOM HANDLES</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <a href="https://whatsapp.com/channel/0029Vb6yNTrLikg3Hi3Eny2D" target="_blank" class="social-btn" style="background:#25d366;"><i class="fa-brands fa-whatsapp"></i> CHANNEL</a>
+                    <a href="https://t.me/dafkingdom" target="_blank" class="social-btn" style="background:#0088cc;"><i class="fa-brands fa-telegram"></i> TELEGRAM</a>
+                    <a href="https://chat.whatsapp.com/LO3pgUS6wTcCY2jqhC6Lp3" target="_blank" class="social-btn" style="background:#128c7e;"><i class="fa-solid fa-users"></i> COMMUNITY</a>
+                    <a href="https://tiktok.com/@dafkingdom" target="_blank" class="social-btn" style="background:#000;"><i class="fa-brands fa-tiktok"></i> TIKTOK</a>
+                </div>
+            </div>
+
+            <div class="card">
+                <h4 style="margin:0 0 10px 0;">WORKSPACE</h4>
+                <textarea id="workspaceArea" placeholder="Notes..." style="width:100%; height:80px; background:#0f172a; border:1px solid #334155; color:#34d399; padding:10px; border-radius:10px; resize:none; margin-bottom: 10px;"></textarea>
+                <button id="saveCloud" style="width:100%; padding:12px; background:#334155; border:none; border-radius:8px; color:white; font-weight: bold; cursor: pointer;">SAVE TO CLOUD</button>
+                <a href="Https://dantetapper22-svg.github.io/Dafkingdom-/" target="_blank" style="display:block; text-decoration:none; width:100%; padding:12px; background:var(--gold); border:none; border-radius:8px; color:#000; font-weight: 900; text-align:center; margin-top:10px;">ACCESS KINGDOM SVG <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+        </section>
+
+        <section id="view-chat" class="view-section">
+            <div id="chat-messages"></div>
+            <div class="card" style="display:flex; gap:10px; padding:10px;">
+                <input type="text" id="chatInput" placeholder="Message..." style="flex:1; background:transparent; border:none; color:white; outline:none;">
+                <button id="btnSend" style="background:var(--gold); border:none; border-radius:10px; padding:12px;"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+        </section>
+
+        <section id="view-profile" class="view-section">
+            <div class="card" style="text-align: center;">
+                <p id="displayEmail" style="opacity:0.7;"></p>
+                <button id="logoutBtn" style="width:100%; padding:15px; background:#ef4444; border:none; border-radius:12px; color:white; font-weight:bold;">LOGOUT</button>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" onclick="switchView('home', this)"><i class="fa-solid fa-house"></i><br>Home</div>
+            <div class="nav-item" onclick="switchView('chat', this)"><i class="fa-solid fa-comments"></i><br>Chat</div>
+            <div class="nav-item" onclick="switchView('profile', this)"><i class="fa-solid fa-user-gear"></i><br>Vault</div>
+        </nav>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot, collection, addDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBdwvHWA_fylF3eNTBdVybikAkvYC3rnYE",
+            authDomain: "dafkingdom-d0c89.firebaseapp.com",
+            projectId: "dafkingdom-d0c89",
+            storageBucket: "dafkingdom-d0c89.firebasestorage.app",
+            messagingSenderId: "919327232580",
+            appId: "1:919327232580:web:02c1c796e82446c16a6211"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const ADMIN_EMAIL = "abrahamdare2008@gmail.com";
+        
+        const msgSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2354/2354-preview.mp3');
+        let initialLoad = true;
+
+        let isLoginMode = false;
+
+        document.getElementById('toggleSpan').onclick = () => {
+            isLoginMode = !isLoginMode;
+            document.getElementById('titleText').innerText = isLoginMode ? "Login to your account" : "Create your account";
+            document.getElementById('actionBtn').innerText = isLoginMode ? "Login" : "Get Started";
+            document.getElementById('toggleSpan').innerText = isLoginMode ? "Create Account" : "Login here";
+        };
+
+        document.getElementById('actionBtn').onclick = async () => {
+            const email = document.getElementById('email').value.trim();
+            const pass = document.getElementById('password').value;
+            try {
+                if(isLoginMode) await signInWithEmailAndPassword(auth, email, pass);
+                else await createUserWithEmailAndPassword(auth, email, pass);
+            } catch (err) { document.getElementById('authError').innerText = err.message; }
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                document.getElementById('access-screen').style.display = "none";
+                document.getElementById('dashboard-screen').style.display = "block";
+                setupApp(user);
+            } else {
+                document.getElementById('access-screen').style.display = "flex";
+                document.getElementById('dashboard-screen').style.display = "none";
+            }
+        });
+
+        const setupApp = async (user) => {
+            document.getElementById('displayEmail').innerText = user.email;
+            document.getElementById('welcomeName').innerText = user.email.split('@')[0];
+            document.getElementById('userInitial').innerText = user.email[0].toUpperCase();
+
+            onSnapshot(doc(db, "kingdom_stats", "main_wallet"), (d) => {
+                if(d.exists()) document.getElementById('walletDisplay').innerText = "₦" + d.data().balance.toLocaleString();
+            });
+
+            if(user.email === ADMIN_EMAIL) document.getElementById('adminControls').style.display = "block";
+
+            const cloud = await getDoc(doc(db, "user_workspaces", user.uid));
+            if(cloud.exists()) document.getElementById('workspaceArea').value = cloud.data().content;
+
+            initChat();
+        };
+
+        document.getElementById('openSp').onclick = () => document.getElementById('spModal').style.display = "flex";
+        document.getElementById('closeSp').onclick = () => document.getElementById('spModal').style.display = "none";
+        document.getElementById('logoutBtn').onclick = () => signOut(auth);
+
+        document.getElementById('updateWallet').onclick = async () => {
+            const val = document.getElementById('newBalance').value;
+            if(val) {
+                await setDoc(doc(db, "kingdom_stats", "main_wallet"), { balance: parseInt(val) });
+                document.getElementById('spModal').style.display = "none";
+            }
+        };
+
+        document.getElementById('saveCloud').onclick = async () => {
+            await setDoc(doc(db, "user_workspaces", auth.currentUser.uid), { 
+                content: document.getElementById('workspaceArea').value, 
+                updatedAt: serverTimestamp() 
+            });
+            alert("Saved!");
+        };
+
+        window.switchView = (id, el) => {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+            el.classList.add('active');
+        };
+
+        function initChat() {
+            const q = query(collection(db, "messages"), orderBy("createdAt", "asc"), limit(50));
+            onSnapshot(q, snap => {
+                const box = document.getElementById('chat-messages');
+                let newIncoming = false;
+                
+                snap.docChanges().forEach(change => {
+                    if (change.type === "added") {
+                        const data = change.doc.data();
+                        if (!initialLoad && data.uid !== auth.currentUser.uid) {
+                            newIncoming = true;
+                        }
+                    }
+                });
+
+                if (newIncoming) {
+                    msgSound.play().catch(e => console.log("Audio blocked"));
+                }
+
+                box.innerHTML = "";
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const div = document.createElement('div');
+                    const isAdm = d.email === ADMIN_EMAIL;
+                    div.className = `msg ${isAdm ? 'msg-admin' : (d.uid === auth.currentUser.uid ? 'msg-me' : 'msg-them')}`;
+                    div.innerHTML = `<small>${isAdm ? 'KINGDOM ADMIN' : d.user}</small>${d.text}`;
+                    box.appendChild(div);
+                });
+                
+                box.scrollTop = box.scrollHeight;
+                initialLoad = false;
+            });
+        }
+
+        document.getElementById('btnSend').onclick = async () => {
+            const val = document.getElementById('chatInput').value.trim();
+            if(!val) return;
+            await addDoc(collection(db, "messages"), {
+                text: val, user: auth.currentUser.email.split('@')[0],
+                email: auth.currentUser.email, uid: auth.currentUser.uid, createdAt: serverTimestamp()
+            });
+            document.getElementById('chatInput').value = "";
+        };
+
+        setInterval(() => { document.getElementById('liveTime').innerText = new Date().toLocaleTimeString(); }, 1000);
+    </script>
+</body>
+</html>
